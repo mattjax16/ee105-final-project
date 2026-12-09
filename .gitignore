@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.asv
+*.autosave
+slprj/
+*.slxc
+*.mexmaci64
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/

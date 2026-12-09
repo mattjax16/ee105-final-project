@@ -1,0 +1,53 @@
+# EE-105 Final Project: Position Control of a Flexible-Joint Robotic Arm
+
+**Course:** EE 105 — Feedback Control Systems (Fall 2026)
+**Group:** Matt Bass, Emilio L. Aleman
+**Deliverables:** Final technical report + simulation files due **Wed Dec 16, 2026, 12:00 PM ET**; presentation **Thu Dec 17, 2026** (10–12 min + Q&A)
+
+## The Problem
+
+A single-link robotic arm moving in a horizontal plane, driven by a DC motor through a gearbox with a **flexible joint**. The joint flexibility creates a lightly damped resonance, so feedback from a link encoder is required to reach and hold a commanded angle despite payload and load-torque disturbances.
+
+| Role | Signal |
+| --- | --- |
+| Plant | 5th-order (one state per energy-storage element) |
+| States | Motor angle θ_M, motor speed ω_M, current I, link speed ω_L, link angle θ_L |
+| Reference | Desired link angle |
+| Controlled output | Actual link angle |
+| Manipulated input | Motor armature voltage |
+| Disturbances | Load torque on the link, encoder noise |
+
+## Objectives
+
+- Move the arm to a commanded angle quickly and accurately without exciting the joint resonance.
+- Hold position against load-torque or payload changes.
+- Meet the step-command specifications (tentative, pending finalized parameters):
+  - 2% settling time ≤ 1.0 s
+  - Overshoot ≤ 10%
+  - Zero steady-state error
+  - Phase margin ≥ 45°
+- Design and compare at least two controllers (lead and lead-lag) and recommend the better one.
+
+## Methodology
+
+All analysis and simulation in **Python** (Google Colab: python-control, NumPy, Matplotlib, SymPy).
+
+1. **Model** — Derive the 5th-order transfer function from Kirchhoff's and Newton's laws using motor datasheet parameters; verify symbolically.
+2. **Analyze** — Poles and zeros; baseline proportional loop via Routh-Hurwitz, root locus, Bode plots and stability margins, step response, steady-state error.
+3. **Design** — Lead and lead-lag compensators using root locus and Bode methods.
+4. **Simulate** — Compare against specifications under motor voltage saturation, payload changes, load-torque step, and encoder noise.
+5. **Recommend** — Choose the better controller; discuss practical limits (sensor resolution, motor driver limits, safety).
+
+## Requirements Mapping (from guidelines)
+
+- **Modeling:** physical system description, derived transfer function, labeled feedback block diagram.
+- **Analysis:** poles/zeros, stability, transient response, steady-state error, Routh-Hurwitz, root locus, Bode margins.
+- **Design:** ≥ 3 quantitative specs; ≥ 2 controller configurations, at least one more advanced than proportional; parameters mathematically justified.
+- **Simulation:** baseline vs. controlled responses compared quantitatively; ≥ 2 nonideal conditions (disturbances, parameter variation, noise, saturation).
+- **Practical:** implementation, hardware, physical limitations, safety, trade-offs.
+
+## Repository Contents
+
+- `EE105 Project Proposal.pdf` — approved project proposal.
+- `EE-105 Project Guidelines.pdf` — assignment requirements.
+- Simulation code and report to be added (submitted in executable form).
