@@ -21,16 +21,16 @@ A single-link robotic arm moving in a horizontal plane, driven by a DC motor thr
 
 - Move the arm to a commanded angle quickly and accurately without exciting the joint resonance.
 - Hold position against load-torque or payload changes.
-- Meet the step-command specifications (tentative, pending finalized parameters):
-  - 2% settling time ≤ 1.0 s
+- Meet the step-command specifications (finalized in the notebook, Section 3):
+  - 2% settling time ≤ 0.25 s
   - Overshoot ≤ 10%
-  - Zero steady-state error
-  - Phase margin ≥ 45°
-- Design and compare at least two controllers (lead and lead-lag) and recommend the better one.
+  - Zero steady-state error to a step, ramp error ≤ 2% (K_v ≥ 50 s⁻¹)
+  - Phase margin ≥ 45°, gain margin ≥ 10 dB
+- Design and compare at least two controllers (lead and lead-lag) against a P baseline and recommend the best one.
 
 ## Methodology
 
-All analysis and simulation in **Python** (Google Colab: python-control, NumPy, Matplotlib, SymPy).
+All analysis and simulation in **Python** (NumPy, SciPy, SymPy, Matplotlib). No python-control needed.
 
 1. **Model** — Derive the 5th-order transfer function from Kirchhoff's and Newton's laws using motor datasheet parameters; verify symbolically.
 2. **Analyze** — Poles and zeros; baseline proportional loop via Routh-Hurwitz, root locus, Bode plots and stability margins, step response, steady-state error.
@@ -48,6 +48,15 @@ All analysis and simulation in **Python** (Google Colab: python-control, NumPy, 
 
 ## Repository Contents
 
+- `EE105 Project.ipynb` — full model, analysis, controller design and simulations (run top to bottom).
 - `EE105 Project Proposal.pdf` — approved project proposal.
 - `EE-105 Project Guidelines.pdf` — assignment requirements.
-- Simulation code and report to be added (submitted in executable form).
+
+## Running
+
+```
+pip install numpy scipy sympy matplotlib jupyter
+jupyter nbconvert --to notebook --execute --inplace "EE105 Project.ipynb"
+```
+
+Runs in about 30 s.
