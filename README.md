@@ -30,7 +30,7 @@ A single-link robotic arm moving in a horizontal plane, driven by a DC motor thr
 
 ## Methodology
 
-All analysis and simulation in **Python** (NumPy, SciPy, SymPy, Matplotlib). No python-control needed.
+All analysis and simulation in **Python** with python-control (`control.matlab`, same command names as the MATLAB examples from class), plus NumPy, SciPy, SymPy and Matplotlib.
 
 1. **Model** — Derive the 5th-order transfer function from Kirchhoff's and Newton's laws using motor datasheet parameters; verify symbolically.
 2. **Analyze** — Poles and zeros; baseline proportional loop via Routh-Hurwitz, root locus, Bode plots and stability margins, step response, steady-state error.
@@ -55,8 +55,8 @@ All analysis and simulation in **Python** (NumPy, SciPy, SymPy, Matplotlib). No 
 ## Running
 
 ```
-pip install numpy scipy sympy matplotlib jupyter
+pip install numpy scipy sympy matplotlib control jupyter
 jupyter nbconvert --to notebook --execute --inplace "EE105 Project.ipynb"
 ```
 
-Runs in about 30 s.
+Runs in about 1 minute.
