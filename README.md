@@ -52,6 +52,7 @@ All analysis and simulation in **Python** with python-control (`control.matlab`,
 - `EE105 final report flexible-joint arm.md` / `.docx` — final technical report.
 - `figures/` — figures used in the report, exported from the notebook.
 - `EE105 presentation.pptx` — presentation slides (script in the speaker notes).
+- [Google Slides version](https://docs.google.com/presentation/d/1poh34oKzzY1H9dHKSnOfzEJuhvdTSAFH6gxmdBzvf9g/edit) — same deck converted for presenting and editing together.
 - `EE105 presentation script.md` — speaker script with timing and who presents each slide.
 - `EE105 Project Proposal.pdf` — approved project proposal.
 - `EE-105 Project Guidelines.pdf` — assignment requirements.
