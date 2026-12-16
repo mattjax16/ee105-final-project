@@ -95,7 +95,7 @@ In factored form, the poles are at 0, −25.15, −0.395 ± j387.6 and −2996 r
 
 ![Figure 3: Open-loop response to a 1 V step: the link angle ramps and the speed rings at the resonance](figures/fig03_open_loop_step.png)
 
-**Routh-Hurwitz.** With C(s) = K, the characteristic equation is D(s) + 4.247×10⁹ K = 0. The first column of the Routh array [2, Ch. 6] is
+**Routh-Hurwitz.** With C(s) = K, the characteristic equation is D(s) + 4.247×10⁹ K = 0. The first column of the Routh array [1, L18–L19; 2, Ch. 6] is
 
 | Row | First-column entry |
 | --- | --- |
@@ -108,15 +108,15 @@ In factored form, the poles are at 0, −25.15, −0.395 ± j387.6 and −2996 r
 
 All entries are positive for 0 < K < 4012 V/rad. At K = 4012 the loop oscillates at 270 rad/s.
 
-**Root locus.** Using the root-locus rules [2, Ch. 8], two branches leave s = 0 and s = −25.15, meet at about −12.6 and break away vertically. The other branches stay near the resonance and the electrical pole until K becomes very large. Because the dominant pair can never move left of about −12.6, P control cannot settle faster than about 4/12.6 ≈ 0.32 s, using ts ≈ 4/(ζωn) [2, Ch. 4].
+**Root locus.** Using the root-locus rules [1, L16–L18; 2, Ch. 8], two branches leave s = 0 and s = −25.15, meet at about −12.6 and break away vertically. The other branches stay near the resonance and the electrical pole until K becomes very large. Because the dominant pair can never move left of about −12.6, P control cannot settle faster than about 4/12.6 ≈ 0.32 s, using ts ≈ 4/(ζωn) = 4/σ [1, L23; 2, Ch. 4].
 
 ![Figure 4: Root locus of the proportional loop, with the ζ = 0.69 line](figures/fig04_root_locus.png)
 
-**Bode plot and margins.** Reading gain and phase margins from the Bode plot [2, Ch. 10], the phase crosses −180° at 270 rad/s, where |G| = −72.1 dB. That gives the same gain limit as Routh (K = 4012). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it.
+**Bode plot and margins.** Reading gain and phase margins from the Bode plot of the loop gain L(jω) [1, L16–L17, L25; 2, Ch. 10], the phase crosses −180° at 270 rad/s, where |G| = −72.1 dB. That gives the same gain limit as Routh (K = 4012). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it.
 
 ![Figure 5: Plant Bode plot, G(jω)](figures/fig05_bode.png)
 
-**Steady-state error.** The plant is type 1, so by the system-type and static-error-constant results [2, Ch. 7], with unity feedback every stabilizing controller gives zero step error. The ramp error is 1/Kv, with Kv = C(0) · 0.375 s⁻¹. Under a load torque, the steady deflection also depends only on C(0), because the torque enters after the controller.
+**Steady-state error.** The plant is type 1, so by the system-type and static-error-constant results [1, L19; 2, Ch. 7], with unity feedback every stabilizing controller gives zero step error. The ramp error is 1/Kv, with Kv = C(0) · 0.375 s⁻¹. Under a load torque, the steady deflection also depends only on C(0), because the torque enters after the controller (the disturbance transfer function of [1, L18]).
 
 ## 4. Design specifications
 
@@ -129,7 +129,7 @@ Our proposal set tentative specs: ts ≤ 1.0 s, OS ≤ 10%, zero steady-state er
 | 3 | Steady-state error | 0 for a step; Kv ≥ 50 s⁻¹ (ramp error ≤ 2%) | accuracy, and stiffness against load |
 | 4 | Stability margins | PM ≥ 45°, GM ≥ 10 dB | robustness to model error |
 
-We design for 5% overshoot, which leaves room for the neglected poles. The second-order overshoot formula [2, Ch. 4] gives ζ = 0.69:
+We design for 5% overshoot, which leaves room for the neglected poles. We use the 2% settling-time definition of Lecture 8 [1, L8]. The second-order overshoot formula Mp = 100·e^(−πζ/√(1−ζ²)) [1, L23; 2, Ch. 4] gives ζ = 0.69:
 
 $$
 \zeta = \frac{-\ln(0.05)}{\sqrt{\pi^2 + \ln^2(0.05)}} = 0.690
@@ -139,14 +139,14 @@ $$
 
 ### 5.1 Baseline: proportional control
 
-We use the root-locus angle and magnitude conditions [2, Ch. 8], the same two conditions as the lead design. The angle condition, ∠G(s₀) = −180°, solved along the ζ = 0.69 line, puts the dominant poles at −12.55 ± j13.16. The magnitude condition, K = 1/|G(s₀)|, then gives K = 35.0 V/rad. That predicts ts = 4/12.55 = 0.319 s, and simulation gives 0.329 s with OS = 5.2%. The margins are large (PM = 64.5°, GM = 41.2 dB), but ts fails, and so does Kv = 35.0 × 0.375 = 13.1 s⁻¹. A higher K only raises the overshoot, because the locus is vertical at −12.6.
+We use the root-locus angle and magnitude conditions [1, L16, L23; 2, Ch. 8], the same two conditions as the lead design: the angle condition decides whether a desired pole is on the locus, and the magnitude condition gives the gain [1, L23]. The angle condition, ∠G(s₀) = −180°, solved along the ζ = 0.69 line, puts the dominant poles at −12.55 ± j13.16. The magnitude condition, K = 1/|G(s₀)|, then gives K = 35.0 V/rad. That predicts ts = 4/12.55 = 0.319 s, and simulation gives 0.329 s with OS = 5.2%. The margins are large (PM = 64.5°, GM = 41.2 dB), but ts fails, and so does Kv = 35.0 × 0.375 = 13.1 s⁻¹. A higher K only raises the overshoot, because the locus is vertical at −12.6.
 
 ### 5.2 Lead compensator (root-locus design)
 
-We follow the root-locus lead design procedure of Nise [2, Ch. 9], with C(s) = Kc(s + zc)/(s + pc).
+We follow the root-locus design method of Lecture 23 (desired poles from ts and ζ, then angle and magnitude conditions) [1, L23], applied to a lead compensator, which supplies positive angle at the desired poles [1, L25; 2, Ch. 9]. C(s) = Kc(s + zc)/(s + pc).
 
 1. **Target poles.** We aim for ts = 0.20 s, which leaves margin under the spec: σ = 4/0.2 = 20 and ωd = σ tan(cos⁻¹ 0.69) = 20.97, so sd = −20 + j20.97.
-2. **Zero.** zc = 25.15 cancels the motor pole that holds the P locus back.
+2. **Zero.** zc = 25.15 cancels the motor pole that holds the P locus back. Lecture 15 warns that a pole-zero cancellation hides a mode from the input-output model [1, L15]; here the hidden mode is the stable −25.15 motor pole, so it decays, and it is only approximately cancelled in practice.
 3. **Angle condition.** At sd, the plant contributes ∠G = −209.93° and the zero adds +76.20°. For the total to be −180°, the pole must contribute θp = 46.27°, so pc = σ + ωd/tan θp = 40.06.
 4. **Magnitude condition.** Kc = 1 / |(sd + zc)/(sd + pc) · G(sd)| = 88.53.
 
@@ -162,10 +162,10 @@ Verification: ts = 0.214 s, OS = 5.5%, PM = 64.4° at 18.9 rad/s, and GM = 30.7 
 
 ### 5.3 Lead-lag compensator
 
-We add a lag section (s + zℓ)/(s + pℓ) with zℓ/pℓ = β, following the lag design for steady-state error in [2, Ch. 9]. It multiplies C(0), and so Kv, by β.
+We add a lag section (s + zℓ)/(s + pℓ) with zℓ/pℓ = β, following the lag design steps of Lecture 25 (required Kv sets β, then place the corners well below crossover) [1, L25; 2, Ch. 9]. It multiplies C(0), and so Kv, by β.
 
 1. β ≥ 50/20.8 = 2.40, so we choose β = 3.
-2. We put the zero far below crossover, at zℓ = ωgc/100 = 0.19 rad/s. The resulting dipole near the origin leaves a small slow tail that stays inside the 2% band, and it costs less than 1° of phase margin.
+2. We put the zero far below crossover, at zℓ = ωgc/100 = 0.19 rad/s. Lecture 25's corner-placement table shows the trade-off: one tenth of crossover costs about 5° of phase, one hundredth about 0.5°, at the price of a slower mode [1, L25]. We chose one hundredth because PM matters more here than the slow tail. The resulting dipole near the origin leaves a small slow tail that stays inside the 2% band, and it costs less than 1° of phase margin.
 3. pℓ = 0.19/3 = 0.0633 rad/s.
 
 $$
@@ -245,12 +245,12 @@ Noise barely reaches the link angle. It does reach the motor voltage, and it is 
 
 ## 7. Practical considerations and limitations
 
-- **Implementation.** Run the compensator digitally at 1 kHz or faster. The fastest controller pole is 40 rad/s, and the resonance is 388 rad/s (62 Hz), so 1 kHz is more than 15 samples per resonance period. Discretize C(s) with Tustin's method [2, Ch. 13].
+- **Implementation.** Run the compensator digitally at 1 kHz or faster. The fastest controller pole is 40 rad/s, and the resonance is 388 rad/s (62 Hz), so 1 kHz is more than 15 samples per resonance period. Discretize C(s) with Tustin's method [2, Ch. 13]. An analog alternative is the op-amp RC lead and lag networks of Lecture 26 [1, L26].
 - **Hardware.** A link encoder of at least 1000 lines (quadrature, about 0.0015 rad per count). A 24 V H-bridge driver with current limiting is essential: the 0.577 Ω armature would draw about 42 A at stall, while the RE 35 is rated for 3.8 A continuous. The flywheel must be balanced and guarded.
-- **Saturation and wind-up.** Large moves clip at 24 V, and the lag integrates during clipping. Anti-windup (freeze the lag state while clipped) or a rate-limited reference would keep the lead-lag inside the settling spec for large moves.
+- **Saturation and wind-up.** Large moves clip at 24 V, and the lag integrates during clipping. This is the windup mechanism from Lectures 19 and 21 [1, L19, L21], and actuator limits were flagged in Lectures 1 and 14 [1, L1, L14]. Anti-windup (clamp or freeze the lag state while clipped, as in [1, L21]) or a rate-limited reference would keep the lead-lag inside the settling spec for large moves.
 - **Payload range.** The lead-lag stays stable at 2× the nominal link inertia, but with only 8 dB of gain margin, and is unstable at 4×. Heavier payloads need a lower Kc or a notch filter at the resonance.
-- **Joint resonance.** Output feedback at this bandwidth cannot damp the 388 rad/s mode, so load disturbances ring for about 2.5 s. Physical damping in the joint, a notch filter, or state feedback using the motor encoder would address it.
-- **Noise.** The lead amplifies encoder noise to about 0.17 V rms at the motor, 2.5× more than P. A first-order low-pass filter on the measurement, placed well above crossover, or a finer encoder would reduce it further.
+- **Joint resonance.** Output feedback at this bandwidth cannot damp the 388 rad/s mode, so load disturbances ring for about 2.5 s. Physical damping in the joint, a notch filter, or state feedback using the motor encoder (pole placement, Lectures 11–14 [1, L11–L14]) would address it.
+- **Noise.** The lead amplifies encoder noise to about 0.17 V rms at the motor, 2.5× more than P. A first-order low-pass filter on the measurement, placed well above crossover (the same high-frequency gain limit Lecture 26 recommends for practical PD [1, L26]), or a finer encoder would reduce it further.
 - **Safety.** Software joint limits, an emergency stop, a current limit in the driver, and a cap on step size so the saturation and wind-up cases never reach the hardware.
 - **Model limits.** Linear friction and a linear spring were assumed, and backlash, Coulomb friction and encoder quantization were ignored. The link parameters are estimates and should be identified on hardware, and Bm is only an estimate from the no-load current. The flywheel is what keeps the motor pole well below the resonance: without it the lead zero could not cancel the motor pole without amplifying the resonance.
 
@@ -268,7 +268,7 @@ The nonideal tests show the cost. The lead-lag needs anti-windup to stay inside 
 
 ## References
 
-1. B. Gaikwad, EE 105 Feedback Control Systems lecture slides, Tufts University, Fall 2026. Cited by lecture: L1 (systems, open- vs. closed-loop control, sensor and actuator dynamics), L2 (modeling with Newton's law, linear constant-coefficient ODEs, linearization, first-order time constant), L3 (transfer function and state space, state variables as energy-storing variables, G(s) = C(sI − A)⁻¹B), L4 (eigenvalues and poles; MATLAB example EE105L4.m).
+1. B. Gaikwad, EE 105 Feedback Control Systems lecture slides, Tufts University, Fall 2026. Cited by lecture: L1 (open- vs. closed-loop control, sensor and actuator dynamics), L2 (Newton's-law modeling, linear constant-coefficient ODEs, linearization, first-order time constant), L3 (transfer function and state space, states as energy-storing variables, G(s) = C(sI − A)⁻¹B), L4 (eigenvalues and poles; EE105L4.m), L8 (transient specifications), L11–L14 (state feedback, pole placement, actuator limits), L15 (block diagrams, pole-zero cancellation), L16–L17 (root locus, angle and magnitude conditions, Bode response), L18 (Routh-Hurwitz, disturbance rejection), L19 (higher-order Routh, steady-state error, system type, windup), L21 (saturation and anti-windup), L23 (controller design using root locus: settling-time and overshoot regions), L25 (lead, lag and lead-lag compensation), L26 (op-amp controller implementation).
 2. N. S. Nise, *Control Systems Engineering*, 8th ed. Hoboken, NJ: Wiley, 2019. Ch. 2 (DC motor and gear models), Ch. 4 (time response, %OS and settling time), Ch. 6 (Routh-Hurwitz), Ch. 7 (steady-state error), Ch. 8 (root locus), Ch. 9 (lead, lag and lead-lag design by root locus), Ch. 10 (Bode plots and margins), Ch. 13 (digital control).
 3. maxon, "RE 35 Ø35 mm, Graphite Brushes, 90 Watt," catalog page 161, maxon Product Range, Feb. 2025, https://www.maxongroup.com/medias/sys_master/root/9398013263902/Cataloge-Page-EN-161.pdf (copy in `datasheets/maxon-RE35-90W.pdf`; motor parameters).
 4. maxon, "Planetary Gearhead GP 42 C Ø42 mm, 3.0–15.0 Nm," catalog page 439, maxon Product Range, Feb. 2025, https://www.maxongroup.com/medias/sys_master/root/9406824972318/GP-42-C.pdf (copy in `datasheets/maxon-GP42C.pdf`; gear ratio and gearhead inertia).
