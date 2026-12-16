@@ -120,7 +120,7 @@ All entries are positive for 0 < K < 4012 V/rad. At K = 4012 the loop oscillates
 
 ## 4. Design specifications
 
-Our proposal set tentative specs: ts ≤ 1.0 s, OS ≤ 10%, zero steady-state error, and PM ≥ 45°. With the final model, P control already settles in 0.33 s, so we tightened settling time and added a ramp-error spec. We also added a gain margin, because the payload can change.
+Our proposal [6] set tentative specs: ts ≤ 1.0 s, OS ≤ 10%, zero steady-state error, and PM ≥ 45°. With the final model, P control already settles in 0.33 s, so we tightened settling time and added a ramp-error spec. We also added a gain margin, because the payload can change.
 
 | # | Specification | Value | Reason |
 | --- | --- | --- | --- |
@@ -178,7 +178,7 @@ Result: ts = 0.229 s, OS = 6.2%, Kv = 62.5 s⁻¹, PM = 64.0°, GM = 30.7 dB. Th
 
 ## 6. Simulation results and comparison
 
-All simulations are in Python with python-control (`control.matlab`, the same commands as MATLAB: `ss`, `tf`, `feedback`, `step`, `lsim`, `rlocus`, `bode`, `margin`), NumPy, SciPy and SymPy. The linear tests (step, ramp, payload, load torque and encoder noise) use `step` and `lsim` on the closed loop. Saturation is nonlinear, so that test uses `solve_ivp`, Python's equivalent of `ode45`, with a dX/dt function for the plant and controller states.
+All simulations are in the project notebook [8], in Python with python-control [7] (`control.matlab`, the same commands as MATLAB used in the class examples [1, L4]: `ss`, `tf`, `feedback`, `step`, `lsim`, `rlocus`, `bode`, `margin`), NumPy, SciPy and SymPy. The linear tests (step, ramp, payload, load torque and encoder noise) use `step` and `lsim` on the closed loop. Saturation is nonlinear, so that test uses `solve_ivp`, Python's equivalent of `ode45`, with a dX/dt function for the plant and controller states.
 
 ### 6.1 Baseline vs. compensated (nominal model, 1 rad step)
 
