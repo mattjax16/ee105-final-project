@@ -8,35 +8,35 @@ Good afternoon. We're Matt Bass and Emilio Aleman. Our project is position contr
 
 ## 2. A flexible joint needs feedback
 
-Robot arms are lighter and faster when their joints can flex, for example through harmonic drives or long shafts. That flexibility creates a lightly damped resonance. Our system is a single link driven by a DC motor through a 91 to 1 gearbox and a flexible joint, with an encoder on the link. The input is the motor voltage, the output is the link angle, and the disturbances are load torque and encoder noise. We need feedback because the plant drifts, loads move the link, and the motor can't tell where the link is once the joint twists.
+Robot arms are lighter and faster when their joints can flex, for example through harmonic drives or long shafts. That flexibility creates a lightly damped resonance. Our system is a single link driven by a DC motor through a 91 to 1 gearbox and a flexible joint, with an encoder on the link. The input is the motor voltage, the output is the link angle, and the disturbances are load torque and encoder noise. We need feedback because the plant drifts, loads move the link, and the motor can't tell where the link is once the joint twists. This is the closed-loop argument from Lecture 1.
 
 ## 3. 5th-order model
 
-We wrote Newton's second law for the motor and the link, and Kirchhoff's voltage law for the armature. The key detail is the gearbox: the spring torque is divided by the gear ratio on both sides. Getting that wrong was our biggest early bug. One state per energy-storage element gives a 5th-order state-space model with no artificial poles. We derived the transfer function symbolically and checked that the state-space model and the eigenvalues match it. The motor values come from real datasheets: a maxon RE 35 motor with a 91 to 1 planetary gearhead. We added a small steel flywheel on the motor shaft so the motor pole sits well below the joint resonance. The link values are estimates.
+We wrote Newton's second law for the motor and the link, and Kirchhoff's voltage law for the armature. The key detail is the gearbox: the spring torque is divided by the gear ratio on both sides. Getting that wrong was our biggest early bug. One state per energy-storage element gives a 5th-order state-space model with no artificial poles. We derived the transfer function symbolically and checked that the state-space model and the eigenvalues match it. The motor values come from real datasheets: a maxon RE 35 motor with a 91 to 1 planetary gearhead. We added a small steel flywheel on the motor shaft so the motor pole sits well below the joint resonance. The link values are estimates. Following Lectures 2 through 4, the states are the energy-storing variables, and the eigenvalues of A are the poles.
 
 ## 4. Open loop: an integrator and a resonance
 
-The plant has an integrator at the origin, so it is type 1 and marginally stable: one volt gives a steady link speed. There is a motor pole at minus 25.2, a joint resonance at 388 radians per second with very little damping, and a fast electrical pole. The resonance is the danger: anything that excites it rings for seconds, so the controller has to keep its gain low there.
+The plant has an integrator at the origin, so it is type 1 and marginally stable: one volt gives a steady link speed. There is a motor pole at minus 25.2, a joint resonance at 388 radians per second with very little damping, and a fast electrical pole. The resonance is the danger: anything that excites it rings for seconds, so the controller has to keep its gain low there. The pole locations tell us the natural modes, as in Lecture 4.
 
 ## 5. Routh-Hurwitz and root locus limit P control
 
-For the baseline loop with a constant gain K, the Routh array is positive for K between 0 and 4,012, and at that limit the loop oscillates. The gain margin from the Bode plot gives the same number, which was a good cross-check. The root locus shows the real limitation: the dominant poles can't move left of about minus 12.6, so P control can't settle faster than about a third of a second.
+For the baseline loop with a constant gain K, the Routh array is positive for K between 0 and 4,012, and at that limit the loop oscillates. The gain margin from the Bode plot gives the same number, which was a good cross-check. The root locus shows the real limitation: the dominant poles can't move left of about minus 12.6, so P control can't settle faster than about a third of a second. These are the Routh and root-locus tools from Lectures 16 to 19.
 
 ## 6. Specifications
 
-Our proposal listed tentative specs, including a 1 second settling time. With the final model, P control already settles in 0.33 seconds, so we tightened them: settling time under 0.25 seconds, overshoot under 10 percent, zero step error plus a velocity constant of at least 50, and margins of 45 degrees and 10 dB. We design for 5 percent overshoot to leave room for the poles we neglect.
+Our proposal listed tentative specs, including a 1 second settling time. With the final model, P control already settles in 0.33 seconds, so we tightened them: settling time under 0.25 seconds, overshoot under 10 percent, zero step error plus a velocity constant of at least 50, and margins of 45 degrees and 10 dB. We design for 5 percent overshoot to leave room for the poles we neglect. The settling-time and overshoot formulas are the ones from Lectures 8 and 23.
 
 ## 7. P baseline
 
-For the P baseline I used the angle and magnitude conditions on the root locus. Walking out along the zeta equals 0.69 line, the angle of G reaches minus 180 degrees, and the magnitude condition gives K equals 35. That gives good overshoot and margins, but the settling time is 0.329 seconds and Kv is only 13.1. Both specs fail, and raising K only adds overshoot.
+For the P baseline I used the angle and magnitude conditions on the root locus. Walking out along the zeta equals 0.69 line, the angle of G reaches minus 180 degrees, and the magnitude condition gives K equals 35. That gives good overshoot and margins, but the settling time is 0.329 seconds and Kv is only 13.1. Both specs fail, and raising K only adds overshoot. This is the angle-and-magnitude method from Lecture 23.
 
 ## 8. Lead compensator
 
-The lead is designed on the root locus in four steps. One: pick target poles for the settling time spec. Two: put the lead zero on the motor pole to cancel it, since that pole is holding the P locus back. Three: use the angle condition to place the lead pole. Four: use the magnitude condition to get the gain. In simulation the settling time is 0.214 seconds with good overshoot. But Kv is 20.8, still short of 50.
+The lead is designed on the root locus in four steps. One: pick target poles for the settling time spec. Two: put the lead zero on the motor pole to cancel it, since that pole is holding the P locus back. Three: use the angle condition to place the lead pole. Four: use the magnitude condition to get the gain. In simulation the settling time is 0.214 seconds with good overshoot. But Kv is 20.8, still short of 50. This follows the root-locus design method from Lecture 23 and the lead compensator from Lecture 25.
 
 ## 9. Lag adds stiffness
 
-So we add a lag. A lag multiplies the DC gain without changing the response near crossover. We need the gain to go up by at least a factor of 2.4, so we pick 3. We put the zero far below crossover, which costs less than one degree of phase margin. Kv goes from 20.8 to 62.5. The trade-off is a slow pole-zero pair near the origin: the ramp error takes about 10 seconds to settle.
+So we add a lag. A lag multiplies the DC gain without changing the response near crossover. We need the gain to go up by at least a factor of 2.4, so we pick 3. We put the zero far below crossover, which costs less than one degree of phase margin. Kv goes from 20.8 to 62.5. The trade-off is a slow pole-zero pair near the origin: the ramp error takes about 10 seconds to settle. The lag steps and the corner-placement trade-off come from Lecture 25.
 
 ## 10. Only the lead-lag meets every spec
 
@@ -44,15 +44,15 @@ Here are all three on the nominal model. The lead cut the settling time by about
 
 ## 11. Saturation and payload change
 
-With plus or minus 24 volt saturation, small moves keep their linear performance, and a 1 radian move still settles in about a third of a second, because the link can reach 9 radians per second at 24 volts. The lag winds up while the voltage is clipped, which stretches the lead-lag to 0.265 seconds. For the payload test we raised the link inertia and left the controllers unchanged. At twice the inertia everything is still stable, but the lead designs keep only 8 dB of gain margin. At four times, the lead designs go unstable while P stays stable.
+With plus or minus 24 volt saturation, small moves keep their linear performance, and a 1 radian move still settles in about a third of a second, because the link can reach 9 radians per second at 24 volts. The lag winds up while the voltage is clipped, which stretches the lead-lag to 0.265 seconds. For the payload test we raised the link inertia and left the controllers unchanged. At twice the inertia everything is still stable, but the lead designs keep only 8 dB of gain margin. At four times, the lead designs go unstable while P stays stable. This is the windup problem from Lecture 21, and clamping the lag state is the anti-windup fix.
 
 ## 12. Load torque and encoder noise
 
-For a 1 newton-meter load step, the steady deflection depends only on the controller's DC gain: the lead-lag is five times stiffer than P. But all three show the same peak, because the torque twists the spring directly and rings the resonance. No output-feedback controller with this bandwidth can damp that. For encoder noise, the link barely moves, but the lead's high-frequency gain turns the noise into more motor voltage than P.
+For a 1 newton-meter load step, the steady deflection depends only on the controller's DC gain: the lead-lag is five times stiffer than P. But all three show the same peak, because the torque twists the spring directly and rings the resonance. No output-feedback controller with this bandwidth can damp that. For encoder noise, the link barely moves, but the lead's high-frequency gain turns the noise into more motor voltage than P. The load-torque result comes from the disturbance transfer function in Lecture 18.
 
 ## 13. Recommendation
 
-We recommend the lead-lag, because it is the only design that meets every spec. In hardware we would run it digitally, with anti-windup on the lag or a rate-limited reference. It stays stable at twice the payload, but with only 8 dB of gain margin; heavier loads need a lower gain or a notch filter. A low-pass filter or a finer encoder would cut the voltage noise.
+We recommend the lead-lag, because it is the only design that meets every spec. In hardware we would run it digitally, with anti-windup on the lag or a rate-limited reference. It stays stable at twice the payload, but with only 8 dB of gain margin; heavier loads need a lower gain or a notch filter. A low-pass filter or a finer encoder would cut the voltage noise. An analog op-amp version, as in Lecture 26, would also work.
 
 ## 14. Conclusions and questions
 
