@@ -260,20 +260,6 @@ We recommend the lead-lag compensator, because it is the only design that meets 
 
 The nonideal tests show the cost. The lead-lag needs anti-windup for large moves, tolerates about 2× the nominal payload rather than 4×, and puts 3× more encoder noise on the motor voltage than P. If robustness to payload mattered more than speed, P control would be the safer choice. The flexible-joint resonance limits every output-feedback design, and it is the main motivation for state feedback as future work.
 
-## 9. Individual contributions
-
-*DRAFT, edit before submitting: replace each line with what that person actually did. Both members must be able to explain the full project.*
-
-- **Matt Bass:** *e.g. modeling and state-space derivation, Python notebook, controller design, simulations, report.*
-- **Emilio L. Aleman:** *e.g. parameter selection from the datasheet, hand calculations (Routh, lead angle and magnitude conditions), nonideal-test analysis, presentation.*
-- **Both:** *e.g. choice of system and specifications, checking results, final report and presentation.*
-
-## 10. Use of generative AI
-
-*DRAFT, edit to match what you actually did.*
-
-We used Claude (Anthropic), an AI assistant, during this project. It reviewed our notebook and found a gear-ratio error in our motor equations, helped restructure the code to use python-control in the style of the MATLAB class examples, helped draft and edit this report, and exported the figures. We checked the derivations by hand, re-ran the notebook, and verified every number in this report against its output. Claude also suggested the flexible-joint arm from a list of project options, and the tightened specifications in Section 4. We reviewed these and chose to adopt them.
-
 ## References
 
 1. EE 105 Feedback Control Systems lecture notes, Tufts University, Fall 2026 (modeling, state space, transfer functions, root locus, lead and lag design).
