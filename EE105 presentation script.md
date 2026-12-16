@@ -60,11 +60,11 @@ To sum up: cancelling the motor pole with the lead zero took the settling time f
 
 ## Likely questions
 
-- **Why is the plant 5th order?** One state per energy-storage element: motor inertia (angle and speed), link inertia (angle and speed), and the armature inductance (current).
+- **Why is the plant 5th order?** One state per energy-storage element: motor inertia (angle and speed), link inertia (angle and speed), and the armature inductance (current). Lecture 3's rule: state variables are the energy-storing variables.
 - **Why cancel the motor pole with the lead zero?** It is the pole that pins the P locus near −12.6. Cancelling it lets the lead pole set the dominant poles at −20 ± j21.
 - **Why tighten the specs from the proposal?** The proposal's 1 s settling time was tentative; with the final parameters P already settles in 0.33 s, so it would not test the compensators.
 - **Why not damp the resonance?** Its 388 rad/s is far above our crossover. Damping it needs a notch filter, more physical joint damping, or state feedback.
 - **Why does the lead-lag wind up?** The lag integrates the error while the voltage is clipped at 24 V. Anti-windup or a rate-limited reference fixes it.
-- **Where do the parameters come from, and why the flywheel?** The motor and gearhead values come from the maxon RE 35 (24 V) and GP 42 C 91:1 datasheets in the repo; the link values are estimates. The bare motor's pole is at about −165 rad/s, close to the 388 rad/s resonance, which limits P gain to about 56. A 60 mm by 5 mm steel flywheel on the motor shaft (about 111 g) moves that pole to −25 rad/s, so the resonance stays well separated.
-- **How did you verify the model?** The state-space transfer function matches the symbolic result, the eigenvalues match the poles, and the Bode gain margin matches the Routh limit.
+- **Where do the parameters come from, and why the flywheel?** The motor and gearhead values come from the maxon RE 35 (24 V) and GP 42 C 91:1 datasheets in the repo; the link values are estimates. The bare motor's pole is at about −165 rad/s, close to the 388 rad/s resonance, which limits P gain to about 56. A 60 mm by 5 mm steel flywheel on the motor shaft (about 111 g) moves that pole to −25 rad/s, so the resonance stays well separated. It is the first-order time constant idea from Lecture 2: the motor's mechanical time constant is about Jm·Ra/(Kt·Ke), so more inertia means a slower pole (Nise Ch. 2).
+- **How did you verify the model?** The state-space transfer function matches the symbolic result, the eigenvalues match the poles, and the Bode gain margin matches the Routh limit. Lectures 3 and 4: G(s) = C(sI − A)⁻¹B, and eig(A) gives the poles because both come from det(sI − A) = 0.
 - **What tools did you use?** Python with python-control, SymPy for the symbolic transfer function, and `solve_ivp` for the saturation test.
