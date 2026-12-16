@@ -46,31 +46,31 @@ Motor values come from the OEM 40 W DC geared motor datasheet (rev B). The link 
 
 **Governing equations.** Newton's second law on each inertia and Kirchhoff's voltage law on the armature:
 
-```latex
+$$
 J_m\ddot\theta_m + B_m\dot\theta_m + \frac{K_s}{N}\left(\frac{\theta_m}{N}-\theta_L\right) = K_t\, i
-```
+$$
 
-```latex
+$$
 J_L\ddot\theta_L + B_L\dot\theta_L + K_s\left(\theta_L-\frac{\theta_m}{N}\right) = T_L
-```
+$$
 
-```latex
+$$
 L_a\frac{di}{dt} + R_a i + K_e\dot\theta_m = V_a
-```
+$$
 
 **State space.** With x = \[θm, ωm, θL, ωL, i\]ᵀ, u = Va and y = θL:
 
-```latex
+$$
 A = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ -\frac{K_s}{N^2J_m} & -\frac{B_m}{J_m} & \frac{K_s}{NJ_m} & 0 & \frac{K_t}{J_m} \\ 0 & 0 & 0 & 1 & 0 \\ \frac{K_s}{NJ_L} & 0 & -\frac{K_s}{J_L} & -\frac{B_L}{J_L} & 0 \\ 0 & -\frac{K_e}{L_a} & 0 & 0 & -\frac{R_a}{L_a}\end{bmatrix},\quad B = \begin{bmatrix}0\\0\\0\\0\\ 1/L_a\end{bmatrix},\quad B_d = \begin{bmatrix}0\\0\\0\\ 1/J_L\\0\end{bmatrix},\quad C = \begin{bmatrix}0&0&1&0&0\end{bmatrix}
-```
+$$
 
 There are five energy-storage states, so the plant is 5th order with no artificial poles.
 
 **Transfer function.** Taking the Laplace transform with zero initial conditions and eliminating Θm(s) and I(s) (done symbolically in SymPy) gives
 
-```latex
+$$
 G(s) = \frac{\Theta_L(s)}{V_a(s)} = \frac{2.756\times10^{8}}{s\,(s^4 + 1862.9\,s^3 + 1.952\times10^{5}\,s^2 + 2.795\times10^{8}\,s + 6.564\times10^{9})}
-```
+$$
 
 In factored form, the poles are at 0, −23.79, −0.381 ± j387.4 and −1838 rad/s. G(s) = C(sI−A)⁻¹B, computed numerically, matches the Laplace result to within 10⁻⁴, and eig(A) equals the poles of G(s). The load-torque path Gd(s) = ΘL/TL comes from the same derivation.
 
@@ -131,9 +131,9 @@ Our proposal set tentative specs: ts ≤ 1.0 s, OS ≤ 10%, zero steady-state er
 
 We design for 5% overshoot, which leaves room for the neglected poles. That gives ζ = 0.69:
 
-```latex
+$$
 \zeta = \frac{-\ln(0.05)}{\sqrt{\pi^2 + \ln^2(0.05)}} = 0.690
-```
+$$
 
 ## 5. Controller design
 
@@ -150,9 +150,9 @@ We use C(s) = Kc(s + zc)/(s + pc).
 3. **Angle condition.** At sd, the plant contributes ∠G = −213.73° and the zero adds +79.75°. For the total to be −180°, the pole must contribute θp = 46.01°, so pc = σ + ωd/tan θp = 40.24.
 4. **Magnitude condition.** Kc = 1 / |(sd + zc)/(sd + pc) · G(sd)| = 836.1.
 
-```latex
+$$
 C_{lead}(s) = 836.1\,\frac{s + 23.79}{s + 40.24}
-```
+$$
 
 Verification: ts = 0.214 s, OS = 5.5%, PM = 64.3° at 18.8 rad/s, and GM = 33.2 dB. But Kv = 20.8 s⁻¹, which fails spec 3: C(0) = 494 is still too low. Figures 6 and 7 compare it with P.
 
@@ -168,9 +168,9 @@ We add a lag section (s + zℓ)/(s + pℓ) with zℓ/pℓ = β. It multiplies C(
 2. We put the zero far below crossover, at zℓ = ωgc/100 = 0.19 rad/s. The resulting dipole near the origin leaves a small slow tail that stays inside the 2% band, and it costs less than 1° of phase margin.
 3. pℓ = 0.19/3 = 0.0633 rad/s.
 
-```latex
+$$
 C_{LL}(s) = 836.1\,\frac{s + 23.79}{s + 40.24}\cdot\frac{s + 0.19}{s + 0.0633}
-```
+$$
 
 Result: ts = 0.229 s, OS = 6.1%, Kv = 62.3 s⁻¹, PM = 63.9°, GM = 33.2 dB. The usual lag trade-off applies: the ramp error reaches its final value 1/Kv only after about 10 s (Figure 8).
 
@@ -262,10 +262,17 @@ The nonideal tests show the cost. The lead-lag needs anti-windup for large moves
 
 ## 9. Individual contributions
 
-*To fill in. The guidelines require each member's contribution, and grades may differ by contribution.*
+*DRAFT, edit before submitting: replace each line with what that person actually did. Both members must be able to explain the full project.*
 
-- **Matt Bass:**
-- **Emilio L. Aleman:**
+- **Matt Bass:** *e.g. modeling and state-space derivation, Python notebook, controller design, simulations, report.*
+- **Emilio L. Aleman:** *e.g. parameter selection from the datasheet, hand calculations (Routh, lead angle and magnitude conditions), nonideal-test analysis, presentation.*
+- **Both:** *e.g. choice of system and specifications, checking results, final report and presentation.*
+
+## 10. Use of generative AI
+
+*DRAFT, edit to match what you actually did.*
+
+We used Claude (Anthropic), an AI assistant, during this project. It reviewed our notebook and found a gear-ratio error in our motor equations, helped restructure the code to use python-control in the style of the MATLAB class examples, helped draft and edit this report, and exported the figures. We checked the derivations by hand, re-ran the notebook, and verified every number in this report against its output. Claude also suggested the flexible-joint arm from a list of project options, and the tightened specifications in Section 4. We reviewed these and chose to adopt them.
 
 ## References
 
