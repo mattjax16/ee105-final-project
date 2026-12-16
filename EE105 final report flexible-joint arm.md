@@ -42,7 +42,7 @@ Feedback is needed for three reasons. The plant contains an integrator, so open-
 | BL | link viscous friction | 0.0006 | N·m·s/rad |
 | Vmax | driver supply limit (assumed) | 24 | V |
 
-Motor values come from the OEM 40 W DC geared motor datasheet (rev B). The link values are estimates.
+The motor and gearbox values are representative of a small 40 W, 24 V geared DC motor and were chosen for this study rather than taken from one catalog part. The link values are estimates. For comparison, a real catalog combination, the maxon RE 35 (90 W, 24 V winding, order no. 323890) with a GP 42 C 91:1 planetary gearhead (order no. 203125) [3, 4], has Kt = 29.2 mN·m/A, Ra = 0.577 Ω, La = 0.191 mH and a rotor plus gearhead inertia of 9.4 × 10⁻⁶ kg·m². Its armature is much faster and its rotor much lighter than our model's, so its electromechanical pole sits near −165 rad/s, close to the joint resonance, and a proportional loop is stable only up to K ≈ 56 V/rad. Using that motor would require a different controller design (Section 7).
 
 **Governing equations.** Newton's second law on each inertia and Kirchhoff's voltage law on the armature:
 
@@ -252,7 +252,7 @@ Noise barely reaches the link angle. It does reach the motor voltage, and it is 
 - **Joint resonance.** Output feedback at this bandwidth cannot damp the 387 rad/s mode, so load disturbances ring for about 2 s. Physical damping in the joint, a notch filter, or state feedback using the motor encoder would address it.
 - **Noise.** The lead amplifies encoder noise to about 1.6 V rms at the motor, which heats the motor and makes audible noise. A first-order low-pass filter on the measurement, placed well above crossover, or a finer encoder would reduce it.
 - **Safety.** Software joint limits, an emergency stop, a current limit in the driver, and a cap on step size so the saturation and wind-up cases never reach the hardware.
-- **Model limits.** Linear friction and a linear spring were assumed, and backlash, Coulomb friction and encoder quantization were ignored. The link parameters are estimates and should be identified on hardware.
+- **Model limits.** Linear friction and a linear spring were assumed, and backlash, Coulomb friction and encoder quantization were ignored. The link parameters are estimates and should be identified on hardware. The motor parameters are representative rather than from one part; with a real motor such as the maxon RE 35 the motor pole moves up near the joint resonance, so the lead zero could no longer cancel it without amplifying the resonance, and a notch filter or state feedback would be needed.
 
 ## 8. Conclusions
 
@@ -263,15 +263,16 @@ The nonideal tests show the cost. The lead-lag needs anti-windup for large moves
 ## 9. Individual contributions
 
 - **Matt Bass:** system modeling and state-space derivation, Python notebook, controller design and simulations, report writing.
-- **Emilio L. Aleman:** motor parameter selection from the datasheet, hand calculations (Routh-Hurwitz, lead angle and magnitude conditions), nonideal-test analysis, presentation.
+- **Emilio L. Aleman:** motor parameter selection, hand calculations (Routh-Hurwitz, lead angle and magnitude conditions), nonideal-test analysis, presentation.
 - **Both:** choice of system and specifications, checking results, final report and presentation.
 
 ## References
 
 1. EE 105 Feedback Control Systems lecture notes, Tufts University, Fall 2026 (modeling, state space, transfer functions, root locus, lead and lag design).
 2. N. S. Nise, *Control Systems Engineering*, 8th ed. Hoboken, NJ: Wiley, 2019 (lead and lag compensator design by root locus).
-3. OEM 40 W DC geared motor datasheet, rev B (motor parameters). *Add the exact part number and URL.*
-4. M. W. Spong, "Modeling and control of elastic joint robots," *ASME J. Dynamic Systems, Measurement, and Control*, vol. 109, no. 4, pp. 310–318, Dec. 1987, doi:10.1115/1.3143860 (flexible-joint model).
-5. EE 105 Project Guidelines and our Project Proposal, Fall 2026.
-6. python-control developers, *Python Control Systems Library*, version 0.10.2, https://python-control.org (the `control.matlab` commands used in the notebook).
-7. Simulation code: `EE105 Project.ipynb` (submitted with this report).
+3. maxon, "RE 35 Ø35 mm, Graphite Brushes, 90 Watt," catalog page 161, maxon Product Range, Feb. 2025, https://www.maxongroup.com/medias/sys_master/root/9398013263902/Cataloge-Page-EN-161.pdf (copy in `datasheets/maxon-RE35-90W.pdf`; comparison motor).
+4. maxon, "Planetary Gearhead GP 42 C Ø42 mm, 3.0–15.0 Nm," catalog page 439, maxon Product Range, Feb. 2025, https://www.maxongroup.com/medias/sys_master/root/9406824972318/GP-42-C.pdf (copy in `datasheets/maxon-GP42C.pdf`; comparison gearhead).
+5. M. W. Spong, "Modeling and control of elastic joint robots," *ASME J. Dynamic Systems, Measurement, and Control*, vol. 109, no. 4, pp. 310–318, Dec. 1987, doi:10.1115/1.3143860 (flexible-joint model).
+6. EE 105 Project Guidelines and our Project Proposal, Fall 2026.
+7. python-control developers, *Python Control Systems Library*, version 0.10.2, https://python-control.org (the `control.matlab` commands used in the notebook).
+8. Simulation code: `EE105 Project.ipynb` (submitted with this report).
