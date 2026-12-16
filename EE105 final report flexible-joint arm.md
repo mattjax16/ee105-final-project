@@ -74,7 +74,9 @@ G(s) = \frac{\Theta_L(s)}{V_a(s)} = \frac{2.756\times10^{8}}{s\,(s^4 + 1862.9\,s
 
 In factored form, the poles are at 0, −23.79, −0.381 ± j387.4 and −1838 rad/s. G(s) = C(sI−A)⁻¹B, computed numerically, matches the Laplace result to within 10⁻⁴, and eig(A) equals the poles of G(s). The load-torque path Gd(s) = ΘL/TL comes from the same derivation.
 
-**Block diagram.** Unity feedback from the link encoder. The controller C(s) acts on e = r − (θL + n), its output is clipped to ±Vmax, and the load torque enters through Gd(s). *Insert Figure 1: block diagram from notebook Section 1.3.*
+**Block diagram.** Unity feedback from the link encoder. The controller C(s) acts on e = r − (θL + n), its output is clipped to ±Vmax, and the load torque enters through Gd(s). Figure 1 shows the loop.
+
+![Figure 1: Closed-loop block diagram](figures/fig01_block_diagram.png)
 
 ## 3. System analysis
 
@@ -87,7 +89,11 @@ In factored form, the poles are at 0, −23.79, −0.381 ± j387.4 and −1838 r
 | −0.381 ± j387.4 | 387.4 | 0.00098 | 2.63 | joint resonance |
 | −1838 | 1838 | 1 | 0.0005 | armature electrical pole |
 
-**Stability and transient response.** The pole at the origin makes the plant marginally stable and type 1. A constant voltage gives a constant link speed of 0.042 (rad/s)/V, so the angle ramps without bound. The resonant pair has ζ ≈ 0.001, so anything that excites 387 rad/s (62 Hz) rings for seconds. *Insert Figure 2: pole map and open-loop step response (notebook 2.1 and 2.2).*
+**Stability and transient response.** The pole at the origin makes the plant marginally stable and type 1. A constant voltage gives a constant link speed of 0.042 (rad/s)/V, so the angle ramps without bound. The resonant pair has ζ ≈ 0.001, so anything that excites 387 rad/s (62 Hz) rings for seconds. Figure 2 shows the poles and Figure 3 the open-loop response.
+
+![Figure 2: Plant pole map, full view and zoom on the integrator, motor pole and resonance](figures/fig02_pole_map.png)
+
+![Figure 3: Open-loop response to a 1 V step: the link angle ramps and the speed rings at the resonance](figures/fig03_open_loop_step.png)
 
 **Routh-Hurwitz.** With C(s) = K, the characteristic equation is D(s) + 2.756×10⁸ K = 0. The first column of the Routh array is
 
@@ -102,9 +108,13 @@ In factored form, the poles are at 0, −23.79, −0.381 ± j387.4 and −1838 r
 
 All entries are positive for 0 < K < 31,177 V/rad. At K = 31,177 the loop oscillates at 208 rad/s.
 
-**Root locus.** Two branches leave s = 0 and s = −23.79, meet at about −11.9 and break away vertically. The other branches stay near the resonance and the electrical pole until K becomes very large. Because the dominant pair can never move left of about −12, P control cannot settle faster than about 4/12 ≈ 0.33 s. *Insert Figure 3: root locus (notebook 2.4).*
+**Root locus.** Two branches leave s = 0 and s = −23.79, meet at about −11.9 and break away vertically. The other branches stay near the resonance and the electrical pole until K becomes very large. Because the dominant pair can never move left of about −12, P control cannot settle faster than about 4/12 ≈ 0.33 s.
 
-**Bode plot and margins.** The phase crosses −180° at 208 rad/s, where |G| = −89.9 dB. That gives the same gain limit as Routh (K ≈ 31,160). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it. *Insert Figure 4: plant Bode plot (notebook 2.5).*
+![Figure 4: Root locus of the proportional loop, with the ζ = 0.69 line](figures/fig04_root_locus.png)
+
+**Bode plot and margins.** The phase crosses −180° at 208 rad/s, where |G| = −89.9 dB. That gives the same gain limit as Routh (K ≈ 31,160). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it.
+
+![Figure 5: Plant Bode plot, G(jω)](figures/fig05_bode.png)
 
 **Steady-state error.** The plant is type 1, so with unity feedback every stabilizing controller gives zero step error. The ramp error is 1/Kv, with Kv = C(0) · 0.042 s⁻¹. Under a load torque, the steady deflection also depends only on C(0), because the torque enters after the controller.
 
@@ -144,7 +154,11 @@ We use C(s) = Kc(s + zc)/(s + pc).
 C_{lead}(s) = 836.1\,\frac{s + 23.79}{s + 40.24}
 ```
 
-Verification: ts = 0.214 s, OS = 5.5%, PM = 64.3° at 18.8 rad/s, and GM = 33.2 dB. But Kv = 20.8 s⁻¹, which fails spec 3: C(0) = 494 is still too low. *Insert Figure 5: P vs. lead step response, loop gain, and lead root locus (notebook 4.2).*
+Verification: ts = 0.214 s, OS = 5.5%, PM = 64.3° at 18.8 rad/s, and GM = 33.2 dB. But Kv = 20.8 s⁻¹, which fails spec 3: C(0) = 494 is still too low. Figures 6 and 7 compare it with P.
+
+![Figure 6: Unit step and loop gain, P vs. lead](figures/fig06_p_vs_lead.png)
+
+![Figure 7: Root locus with the lead compensator; the closed-loop poles land on the target s_d](figures/fig07_lead_root_locus.png)
 
 ### 5.3 Lead-lag compensator
 
@@ -158,7 +172,9 @@ We add a lag section (s + zℓ)/(s + pℓ) with zℓ/pℓ = β. It multiplies C(
 C_{LL}(s) = 836.1\,\frac{s + 23.79}{s + 40.24}\cdot\frac{s + 0.19}{s + 0.0633}
 ```
 
-Result: ts = 0.229 s, OS = 6.1%, Kv = 62.3 s⁻¹, PM = 63.9°, GM = 33.2 dB. The usual lag trade-off applies: the ramp error reaches its final value 1/Kv only after about 10 s.
+Result: ts = 0.229 s, OS = 6.1%, Kv = 62.3 s⁻¹, PM = 63.9°, GM = 33.2 dB. The usual lag trade-off applies: the ramp error reaches its final value 1/Kv only after about 10 s (Figure 8).
+
+![Figure 8: Unit-ramp tracking error, lead vs. lead-lag](figures/fig08_ramp_error.png)
 
 ## 6. Simulation results and comparison
 
@@ -173,7 +189,9 @@ All simulations are in Python (NumPy, SciPy, SymPy). The linear results use tran
 | Lead-lag | 0.229 | 6.1 | 0 | 62.3 | 63.9° | 33.2 | 836 | yes |
 | Spec | ≤ 0.25 | ≤ 10 | 0 | ≥ 50 | ≥ 45° | ≥ 10 | – |  |
 
-The lead cuts settling time by 38% compared with P at the same overshoot. The lag then raises Kv by 3× at almost no cost to the transient. *Insert Figure 6: step responses and control effort (notebook 5.1), and Figure 7: ramp error (notebook 4.3).*
+The lead cuts settling time by 38% compared with P at the same overshoot. The lag then raises Kv by 3× at almost no cost to the transient. Figure 9 shows the step responses and the motor voltage.
+
+![Figure 9: Unit step response and control effort for all three controllers](figures/fig09_step_and_effort.png)
 
 ### 6.2 Nonideal condition 1: actuator saturation (±24 V)
 
@@ -183,7 +201,9 @@ The lead cuts settling time by 38% compared with P at the same overshoot. The la
 | Lead | 0.213 s / 3.7% | 1.02 s / 0.1% |
 | Lead-lag | 0.230 s / 4.4% | > 6 s / 6.5% (wind-up) |
 
-Small moves keep their linear performance. At 24 V the link cannot move faster than 1.01 rad/s, so a 1 rad move takes about 1 s with any controller. During that time the lag section integrates the error and winds up: the lead-lag overshoots by 6.5% and creeps back slowly.
+Small moves keep their linear performance. At 24 V the link cannot move faster than 1.01 rad/s, so a 1 rad move takes about 1 s with any controller. During that time the lag section integrates the error and winds up: the lead-lag overshoots by 6.5% and creeps back slowly (Figure 10).
+
+![Figure 10: Small (0.05 rad) and large (1 rad) steps with ±24 V saturation](figures/fig10_saturation.png)
 
 ### 6.3 Nonideal condition 2: payload change
 
@@ -195,7 +215,9 @@ A heavier payload raises JL and lowers the resonance (ωres ≈ √(Ks/JL)). The
 | 2× | 274 | 0.350 s / 5.4% / 36.1 dB | 0.212 s / 5.8% / 18.5 dB | 0.234 s / 6.5% / 18.6 dB |
 | 4× | 194 | 0.363 s / 5.7% / 16.0 dB | unstable | unstable |
 
-The lead's high-frequency gain (836) puts loop gain above 0 dB at the resonance. As the resonance moves down toward crossover, the lead loses margin quickly. P stays stable at 4×.
+The lead's high-frequency gain (836) puts loop gain above 0 dB at the resonance. As the resonance moves down toward crossover, the lead loses margin quickly. P stays stable at 4× (Figure 11).
+
+![Figure 11: Step response with 1×, 2× and 4× link inertia, controllers unchanged](figures/fig11_payload.png)
 
 ### 6.4 Nonideal condition 3: load-torque step (1 N·m)
 
@@ -205,7 +227,9 @@ The lead's high-frequency gain (836) puts loop gain above 0 dB at the resonance.
 | Lead | 494 | 0.95° | 0.072° |
 | Lead-lag | 1483 | 0.95° | 0.024° |
 
-The steady deflection is TL·sGd / (C(0)·sG), so it scales with 1/C(0), and the lead-lag is 5× stiffer than P. The peak is the same for all three: the torque twists the spring directly, giving a peak near 2TL/Ks = 0.95°. The resulting 387 rad/s ringing decays with τ ≈ 2 s, because none of the controllers has bandwidth near the resonance.
+The steady deflection is TL·sGd / (C(0)·sG), so it scales with 1/C(0), and the lead-lag is 5× stiffer than P. The peak is the same for all three: the torque twists the spring directly, giving a peak near 2TL/Ks = 0.95°. The resulting 387 rad/s ringing decays with τ ≈ 2 s, because none of the controllers has bandwidth near the resonance (Figure 12).
+
+![Figure 12: 1 N·m load-torque step: resonance ringing (left) and decay to the final value (right)](figures/fig12_load_torque.png)
 
 ### 6.5 Nonideal condition 4: encoder noise (σ = 0.002 rad, 1 kHz)
 
@@ -215,9 +239,9 @@ The steady deflection is TL·sGd / (C(0)·sG), so it scales with 1/C(0), and the
 | Lead | 1.8×10⁻⁴ rad | 1.57 V |
 | Lead-lag | 1.8×10⁻⁴ rad | 1.57 V |
 
-Noise barely reaches the link angle. It does reach the motor voltage, and it is about 3× larger with the lead because of its high-frequency gain.
+Noise barely reaches the link angle. It does reach the motor voltage, and it is about 3× larger with the lead because of its high-frequency gain (Figure 13).
 
-*Insert Figures 8 to 11 from notebook Sections 5.2 to 5.5.*
+![Figure 13: 0.05 rad step with encoder noise: link angle and motor voltage](figures/fig13_noise.png)
 
 ## 7. Practical considerations and limitations
 
