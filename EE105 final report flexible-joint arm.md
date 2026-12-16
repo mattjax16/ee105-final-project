@@ -112,7 +112,7 @@ All entries are positive for 0 < K < 31,177 V/rad. At K = 31,177 the loop oscill
 
 ![Figure 4: Root locus of the proportional loop, with the ζ = 0.69 line](figures/fig04_root_locus.png)
 
-**Bode plot and margins.** The phase crosses −180° at 208 rad/s, where |G| = −89.9 dB. That gives the same gain limit as Routh (K ≈ 31,160). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it.
+**Bode plot and margins.** The phase crosses −180° at 208 rad/s, where |G| = −89.9 dB. That gives the same gain limit as Routh (K = 31,177). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it.
 
 ![Figure 5: Plant Bode plot, G(jω)](figures/fig05_bode.png)
 
@@ -139,7 +139,7 @@ We design for 5% overshoot, which leaves room for the neglected poles. That give
 
 ### 5.1 Baseline: proportional control
 
-On the root locus, the dominant pair crosses ζ = 0.69 at K = 294 V/rad, with poles at −11.84 ± j12.42. That predicts ts = 4/11.84 = 0.338 s, and simulation gives 0.347 s with OS = 5.2%. The margins are large (PM = 64.5°, GM = 40.5 dB), but ts fails, and so does Kv = 294 × 0.042 = 12.3 s⁻¹. A higher K only raises the overshoot, because the locus is vertical at −11.9.
+We use the same two conditions as the lead design. The angle condition, ∠G(s₀) = −180°, solved along the ζ = 0.69 line, puts the dominant poles at −11.84 ± j12.41. The magnitude condition, K = 1/|G(s₀)|, then gives K = 294 V/rad. That predicts ts = 4/11.84 = 0.338 s, and simulation gives 0.347 s with OS = 5.2%. The margins are large (PM = 64.5°, GM = 40.5 dB), but ts fails, and so does Kv = 294 × 0.042 = 12.3 s⁻¹. A higher K only raises the overshoot, because the locus is vertical at −11.9.
 
 ### 5.2 Lead compensator (root-locus design)
 
@@ -178,7 +178,7 @@ Result: ts = 0.229 s, OS = 6.1%, Kv = 62.3 s⁻¹, PM = 63.9°, GM = 33.2 dB. Th
 
 ## 6. Simulation results and comparison
 
-All simulations are in Python (NumPy, SciPy, SymPy). The linear results use transfer functions. The nonideal tests use a fixed-step RK4 simulation of the full closed loop in state space, which handles clipping, the load-torque input, sampled noise and changed plant matrices.
+All simulations are in Python with python-control (`control.matlab`, the same commands as MATLAB: `ss`, `tf`, `feedback`, `step`, `lsim`, `rlocus`, `bode`, `margin`), NumPy, SciPy and SymPy. The linear tests (step, ramp, payload, load torque and encoder noise) use `step` and `lsim` on the closed loop. Saturation is nonlinear, so that test uses `solve_ivp`, Python's equivalent of `ode45`, with a dX/dt function for the plant and controller states.
 
 ### 6.1 Baseline vs. compensated (nominal model, 1 rad step)
 
@@ -270,8 +270,9 @@ The nonideal tests show the cost. The lead-lag needs anti-windup for large moves
 ## References
 
 1. EE 105 Feedback Control Systems lecture notes, Tufts University, Fall 2026 (modeling, state space, transfer functions, root locus, lead and lag design).
-2. N. S. Nise, *Control Systems Engineering*, Wiley (lead and lag compensator design by root locus). *Check edition, or swap for the course textbook.*
+2. N. S. Nise, *Control Systems Engineering*, 8th ed. Hoboken, NJ: Wiley, 2019 (lead and lag compensator design by root locus).
 3. OEM 40 W DC geared motor datasheet, rev B (motor parameters). *Add the exact part number and URL.*
-4. M. W. Spong, "Modeling and control of elastic joint robots," *ASME J. Dynamic Systems, Measurement, and Control*, vol. 109, no. 4, pp. 310–319, 1987 (flexible-joint model).
+4. M. W. Spong, "Modeling and control of elastic joint robots," *ASME J. Dynamic Systems, Measurement, and Control*, vol. 109, no. 4, pp. 310–318, Dec. 1987, doi:10.1115/1.3143860 (flexible-joint model).
 5. EE 105 Project Guidelines and our Project Proposal, Fall 2026.
-6. Simulation code: `EE105 Project.ipynb` (submitted with this report).
+6. python-control developers, *Python Control Systems Library*, version 0.10.2, https://python-control.org (the `control.matlab` commands used in the notebook).
+7. Simulation code: `EE105 Project.ipynb` (submitted with this report).
