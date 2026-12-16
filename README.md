@@ -32,7 +32,7 @@ A single-link robotic arm moving in a horizontal plane, driven by a DC motor thr
 
 All analysis and simulation in **Python** with python-control (`control.matlab`, same command names as the MATLAB examples from class), plus NumPy, SciPy, SymPy and Matplotlib.
 
-1. **Model** — Derive the 5th-order transfer function from Kirchhoff's and Newton's laws using motor datasheet parameters; verify symbolically.
+1. **Model** — Derive the 5th-order transfer function from Kirchhoff's and Newton's laws using representative 40 W geared DC motor parameters; verify symbolically.
 2. **Analyze** — Poles and zeros; baseline proportional loop via Routh-Hurwitz, root locus, Bode plots and stability margins, step response, steady-state error.
 3. **Design** — Lead and lead-lag compensators using root locus and Bode methods.
 4. **Simulate** — Compare against specifications under motor voltage saturation, payload changes, load-torque step, and encoder noise.
@@ -54,6 +54,7 @@ All analysis and simulation in **Python** with python-control (`control.matlab`,
 - `EE105 presentation.pptx` — presentation slides (script in the speaker notes).
 - [Google Slides version](https://docs.google.com/presentation/d/1PHZGJSGIosWlBkQm11UnUk2iqy1_FUAF3wldnkY0-3Y/edit) — same deck converted for presenting and editing together.
 - `EE105 presentation script.md` — speaker script for each slide.
+- `datasheets/` — maxon RE 35 motor ([catalog page](https://www.maxongroup.com/medias/sys_master/root/9398013263902/Cataloge-Page-EN-161.pdf)) and GP 42 C gearhead ([catalog page](https://www.maxongroup.com/medias/sys_master/root/9406824972318/GP-42-C.pdf)) datasheets, used as a real-motor comparison in the report.
 - `EE105 Project Proposal.pdf` — approved project proposal.
 - `EE-105 Project Guidelines.pdf` — assignment requirements.
 
