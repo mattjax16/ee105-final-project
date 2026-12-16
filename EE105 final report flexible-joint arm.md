@@ -21,11 +21,11 @@ Our system is a single link moving in a horizontal plane. A maxon RE 35 DC motor
 | Manipulated input u(t) | armature voltage Va (V) |
 | Disturbances | load torque TL on the link (N·m), encoder noise n (rad) |
 
-Feedback is needed for three reasons. The plant contains an integrator, so open-loop voltage commands drift. Load torques move the link. And the motor alone cannot sense where the link actually is once the joint flexes.
+Feedback is needed for three reasons. The plant contains an integrator, so open-loop voltage commands drift. Load torques move the link. And the motor alone cannot sense where the link actually is once the joint flexes. This is the open-loop vs. closed-loop argument from Lecture 1: an open-loop command cannot correct an error it cannot see, while feedback measures the output and drives e = r − y toward zero despite disturbances [1, L1]. The signal roles above follow the input/output/disturbance naming used there [1, L1].
 
 ## 2. Mathematical modeling
 
-**Assumptions.** Linear viscous friction on both shafts, a linear torsional spring, a rigid and backlash-free gearbox, no gravity (horizontal plane), and constant parameters. The motor angle θm is measured on the motor shaft, so the gearbox output angle is θm/N. The gearbox multiplies torque by N and divides speed by N.
+**Assumptions.** Linear viscous friction on both shafts, a linear torsional spring, a rigid and backlash-free gearbox, no gravity (horizontal plane), and constant parameters. These keep the plant in the class used throughout the course: SISO, linear, time-invariant, causal and lumped, described by constant-coefficient ODEs, so transfer functions and state space apply [1, L1–L2]. Nonlinear effects (voltage saturation, friction) are left out of the design model and checked in simulation instead, following the course approach of designing a linear controller around an operating point [1, L2]. The motor angle θm is measured on the motor shaft, so the gearbox output angle is θm/N. The gearbox multiplies torque by N and divides speed by N.
 
 **Parameters**
 
@@ -42,9 +42,9 @@ Feedback is needed for three reasons. The plant contains an integrator, so open-
 | BL | link viscous friction | 0.0006 | N·m·s/rad |
 | Vmax | driver supply limit (24 V winding) | 24 | V |
 
-The motor values come from the maxon RE 35 datasheet (90 W, graphite brushes, 24 V winding, order no. 323890) [3], and the gearhead values from the maxon GP 42 C 91:1 planetary gearhead (order no. 203125) [4]. The datasheet gives no viscous friction, so Bm is estimated from the no-load current: Bm = Kt·I0/ω0 = 0.0292 × 0.128 A / 811.6 rad/s. A steel flywheel on the motor shaft (60 mm diameter, 5 mm thick, 111 g, J = ½mr² = 4.99×10⁻⁵ kg·m²) adds inertia. Without it, the rotor and gearhead alone (9.4×10⁻⁶ kg·m²) put the motor pole near −165 rad/s, next to the joint resonance, and a proportional loop is stable only up to K ≈ 56 V/rad. With the flywheel the motor pole sits at −25 rad/s, well below the resonance. The link values are estimates.
+The motor values come from the maxon RE 35 datasheet (90 W, graphite brushes, 24 V winding, order no. 323890) [3], and the gearhead values from the maxon GP 42 C 91:1 planetary gearhead (order no. 203125) [4]. The datasheet gives no viscous friction, so Bm is estimated from the no-load current: Bm = Kt·I0/ω0 = 0.0292 × 0.128 A / 811.6 rad/s. A steel flywheel on the motor shaft (60 mm diameter, 5 mm thick, 111 g, J = ½mr² = 4.99×10⁻⁵ kg·m²) adds inertia. Without it, the rotor and gearhead alone (9.4×10⁻⁶ kg·m²) put the motor pole near −165 rad/s, next to the joint resonance, and a proportional loop is stable only up to K ≈ 56 V/rad. With the flywheel the motor pole sits at −25 rad/s, well below the resonance. The reasoning is the first-order time constant τ = 1/a from Lecture 2 [1, L2]: with the electrical pole much faster, the motor shaft behaves like a first-order system with mechanical time constant τm ≈ Jm·Ra/(Kt·Ke) (the standard DC motor model, [2, Ch. 2]). Without the flywheel τm ≈ 6.4 ms (pole near −157 rad/s); with it τm ≈ 40 ms (pole near −25 rad/s). The spring and gear reflection, which divides joint stiffness by N² on the motor side [2, Ch. 2], account for the small difference from the exact poles. The link values are estimates.
 
-**Governing equations.** Newton's second law on each inertia and Kirchhoff's voltage law on the armature:
+**Governing equations.** Newton's second law on each inertia, written the same way as the mass-spring-damper of Lectures 2 and 3 (inertia + damping + spring = applied torque) [1, L2–L3], and Kirchhoff's voltage law on the armature. The flexible-joint form follows Spong [5]:
 
 $$
 J_m\ddot\theta_m + B_m\dot\theta_m + \frac{K_s}{N}\left(\frac{\theta_m}{N}-\theta_L\right) = K_t\, i
@@ -64,17 +64,17 @@ $$
 A = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ -\frac{K_s}{N^2J_m} & -\frac{B_m}{J_m} & \frac{K_s}{NJ_m} & 0 & \frac{K_t}{J_m} \\ 0 & 0 & 0 & 1 & 0 \\ \frac{K_s}{NJ_L} & 0 & -\frac{K_s}{J_L} & -\frac{B_L}{J_L} & 0 \\ 0 & -\frac{K_e}{L_a} & 0 & 0 & -\frac{R_a}{L_a}\end{bmatrix},\quad B = \begin{bmatrix}0\\0\\0\\0\\ 1/L_a\end{bmatrix},\quad B_d = \begin{bmatrix}0\\0\\0\\ 1/J_L\\0\end{bmatrix},\quad C = \begin{bmatrix}0&0&1&0&0\end{bmatrix}
 $$
 
-There are five energy-storage states, so the plant is 5th order with no artificial poles.
+There are five energy-storage states (motor inertia: angle and speed; link inertia: angle and speed; armature inductance: current), so the plant is 5th order with no artificial poles. This uses the course rule that state variables are the energy-storing variables, and their number n is fixed by the physics [1, L3].
 
-**Transfer function.** Taking the Laplace transform with zero initial conditions and eliminating Θm(s) and I(s) (done symbolically in SymPy) gives
+**Transfer function.** Taking the Laplace transform with zero initial conditions, as in Lecture 3 [1, L3], and eliminating Θm(s) and I(s) (done symbolically in SymPy) gives
 
 $$
 G(s) = \frac{\Theta_L(s)}{V_a(s)} = \frac{4.247\times10^{9}}{s\,(s^4 + 3021.8\,s^3 + 2.280\times10^{5}\,s^2 + 4.539\times10^{8}\,s + 1.132\times10^{10})}
 $$
 
-In factored form, the poles are at 0, −25.15, −0.395 ± j387.6 and −2996 rad/s. G(s) = C(sI−A)⁻¹B, computed numerically, matches the Laplace result to within 10⁻⁴, and eig(A) equals the poles of G(s). The load-torque path Gd(s) = ΘL/TL comes from the same derivation.
+In factored form, the poles are at 0, −25.15, −0.395 ± j387.6 and −2996 rad/s. G(s) = C(sI−A)⁻¹B, computed numerically, matches the Laplace result to within 10⁻⁴, and eig(A) equals the poles of G(s). That is expected, because both come from det(sI − A) = 0 [1, L3–L4]; we checked it with eig and pole as in the course example EE105L4.m [1, L4]. The load-torque path Gd(s) = ΘL/TL comes from the same derivation.
 
-**Block diagram.** Unity feedback from the link encoder. The controller C(s) acts on e = r − (θL + n), its output is clipped to ±Vmax, and the load torque enters through Gd(s). Figure 1 shows the loop.
+**Block diagram.** Unity feedback from the link encoder. The controller C(s) acts on e = r − (θL + n), its output is clipped to ±Vmax, and the load torque enters through Gd(s). Figure 1 shows the loop. The driver and encoder are modeled as constant gains, using the Lecture 1 rule of thumb that a component about ten times faster than the system can be treated as a constant gain. Their limits are kept, as Lecture 1 warns: the driver saturates and the encoder adds noise [1, L1]. Both are tested in Section 6.
 
 ![Figure 1: Closed-loop block diagram](figures/fig01_block_diagram.png)
 
@@ -89,13 +89,13 @@ In factored form, the poles are at 0, −25.15, −0.395 ± j387.6 and −2996 r
 | −0.395 ± j387.6 | 387.6 | 0.0010 | 2.53 | joint resonance |
 | −2996 | 2996 | 1 | 0.0003 | armature electrical pole |
 
-**Stability and transient response.** The pole at the origin makes the plant marginally stable and type 1. A constant voltage gives a constant link speed of 0.375 (rad/s)/V, so the angle ramps without bound. The resonant pair has ζ ≈ 0.001, so anything that excites 388 rad/s (62 Hz) rings for seconds. Figure 2 shows the poles and Figure 3 the open-loop response.
+**Stability and transient response.** The pole at the origin makes the plant marginally stable and type 1: an eigenvalue at zero neither decays nor grows, while the others have negative real parts and decay [1, L4]. A constant voltage gives a constant link speed of 0.375 (rad/s)/V, so the angle ramps without bound. The resonant pair has ζ ≈ 0.001, so anything that excites 388 rad/s (62 Hz) rings for seconds. Figure 2 shows the poles and Figure 3 the open-loop response.
 
 ![Figure 2: Plant pole map, full view and zoom on the integrator, motor pole and resonance](figures/fig02_pole_map.png)
 
 ![Figure 3: Open-loop response to a 1 V step: the link angle ramps and the speed rings at the resonance](figures/fig03_open_loop_step.png)
 
-**Routh-Hurwitz.** With C(s) = K, the characteristic equation is D(s) + 4.247×10⁹ K = 0. The first column of the Routh array is
+**Routh-Hurwitz.** With C(s) = K, the characteristic equation is D(s) + 4.247×10⁹ K = 0. The first column of the Routh array [2, Ch. 6] is
 
 | Row | First-column entry |
 | --- | --- |
@@ -108,15 +108,15 @@ In factored form, the poles are at 0, −25.15, −0.395 ± j387.6 and −2996 r
 
 All entries are positive for 0 < K < 4012 V/rad. At K = 4012 the loop oscillates at 270 rad/s.
 
-**Root locus.** Two branches leave s = 0 and s = −25.15, meet at about −12.6 and break away vertically. The other branches stay near the resonance and the electrical pole until K becomes very large. Because the dominant pair can never move left of about −12.6, P control cannot settle faster than about 4/12.6 ≈ 0.32 s.
+**Root locus.** Using the root-locus rules [2, Ch. 8], two branches leave s = 0 and s = −25.15, meet at about −12.6 and break away vertically. The other branches stay near the resonance and the electrical pole until K becomes very large. Because the dominant pair can never move left of about −12.6, P control cannot settle faster than about 4/12.6 ≈ 0.32 s, using ts ≈ 4/(ζωn) [2, Ch. 4].
 
 ![Figure 4: Root locus of the proportional loop, with the ζ = 0.69 line](figures/fig04_root_locus.png)
 
-**Bode plot and margins.** The phase crosses −180° at 270 rad/s, where |G| = −72.1 dB. That gives the same gain limit as Routh (K = 4012). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it.
+**Bode plot and margins.** Reading gain and phase margins from the Bode plot [2, Ch. 10], the phase crosses −180° at 270 rad/s, where |G| = −72.1 dB. That gives the same gain limit as Routh (K = 4012). The resonance shows as a peak of about 1/(2ζ) ≈ 54 dB, with a 180° phase drop across it.
 
 ![Figure 5: Plant Bode plot, G(jω)](figures/fig05_bode.png)
 
-**Steady-state error.** The plant is type 1, so with unity feedback every stabilizing controller gives zero step error. The ramp error is 1/Kv, with Kv = C(0) · 0.375 s⁻¹. Under a load torque, the steady deflection also depends only on C(0), because the torque enters after the controller.
+**Steady-state error.** The plant is type 1, so by the system-type and static-error-constant results [2, Ch. 7], with unity feedback every stabilizing controller gives zero step error. The ramp error is 1/Kv, with Kv = C(0) · 0.375 s⁻¹. Under a load torque, the steady deflection also depends only on C(0), because the torque enters after the controller.
 
 ## 4. Design specifications
 
@@ -129,7 +129,7 @@ Our proposal set tentative specs: ts ≤ 1.0 s, OS ≤ 10%, zero steady-state er
 | 3 | Steady-state error | 0 for a step; Kv ≥ 50 s⁻¹ (ramp error ≤ 2%) | accuracy, and stiffness against load |
 | 4 | Stability margins | PM ≥ 45°, GM ≥ 10 dB | robustness to model error |
 
-We design for 5% overshoot, which leaves room for the neglected poles. That gives ζ = 0.69:
+We design for 5% overshoot, which leaves room for the neglected poles. The second-order overshoot formula [2, Ch. 4] gives ζ = 0.69:
 
 $$
 \zeta = \frac{-\ln(0.05)}{\sqrt{\pi^2 + \ln^2(0.05)}} = 0.690
@@ -139,11 +139,11 @@ $$
 
 ### 5.1 Baseline: proportional control
 
-We use the same two conditions as the lead design. The angle condition, ∠G(s₀) = −180°, solved along the ζ = 0.69 line, puts the dominant poles at −12.55 ± j13.16. The magnitude condition, K = 1/|G(s₀)|, then gives K = 35.0 V/rad. That predicts ts = 4/12.55 = 0.319 s, and simulation gives 0.329 s with OS = 5.2%. The margins are large (PM = 64.5°, GM = 41.2 dB), but ts fails, and so does Kv = 35.0 × 0.375 = 13.1 s⁻¹. A higher K only raises the overshoot, because the locus is vertical at −12.6.
+We use the root-locus angle and magnitude conditions [2, Ch. 8], the same two conditions as the lead design. The angle condition, ∠G(s₀) = −180°, solved along the ζ = 0.69 line, puts the dominant poles at −12.55 ± j13.16. The magnitude condition, K = 1/|G(s₀)|, then gives K = 35.0 V/rad. That predicts ts = 4/12.55 = 0.319 s, and simulation gives 0.329 s with OS = 5.2%. The margins are large (PM = 64.5°, GM = 41.2 dB), but ts fails, and so does Kv = 35.0 × 0.375 = 13.1 s⁻¹. A higher K only raises the overshoot, because the locus is vertical at −12.6.
 
 ### 5.2 Lead compensator (root-locus design)
 
-We use C(s) = Kc(s + zc)/(s + pc).
+We follow the root-locus lead design procedure of Nise [2, Ch. 9], with C(s) = Kc(s + zc)/(s + pc).
 
 1. **Target poles.** We aim for ts = 0.20 s, which leaves margin under the spec: σ = 4/0.2 = 20 and ωd = σ tan(cos⁻¹ 0.69) = 20.97, so sd = −20 + j20.97.
 2. **Zero.** zc = 25.15 cancels the motor pole that holds the P locus back.
@@ -162,7 +162,7 @@ Verification: ts = 0.214 s, OS = 5.5%, PM = 64.4° at 18.9 rad/s, and GM = 30.7 
 
 ### 5.3 Lead-lag compensator
 
-We add a lag section (s + zℓ)/(s + pℓ) with zℓ/pℓ = β. It multiplies C(0), and so Kv, by β.
+We add a lag section (s + zℓ)/(s + pℓ) with zℓ/pℓ = β, following the lag design for steady-state error in [2, Ch. 9]. It multiplies C(0), and so Kv, by β.
 
 1. β ≥ 50/20.8 = 2.40, so we choose β = 3.
 2. We put the zero far below crossover, at zℓ = ωgc/100 = 0.19 rad/s. The resulting dipole near the origin leaves a small slow tail that stays inside the 2% band, and it costs less than 1° of phase margin.
@@ -245,7 +245,7 @@ Noise barely reaches the link angle. It does reach the motor voltage, and it is 
 
 ## 7. Practical considerations and limitations
 
-- **Implementation.** Run the compensator digitally at 1 kHz or faster. The fastest controller pole is 40 rad/s, and the resonance is 388 rad/s (62 Hz), so 1 kHz is more than 15 samples per resonance period. Discretize C(s) with Tustin's method.
+- **Implementation.** Run the compensator digitally at 1 kHz or faster. The fastest controller pole is 40 rad/s, and the resonance is 388 rad/s (62 Hz), so 1 kHz is more than 15 samples per resonance period. Discretize C(s) with Tustin's method [2, Ch. 13].
 - **Hardware.** A link encoder of at least 1000 lines (quadrature, about 0.0015 rad per count). A 24 V H-bridge driver with current limiting is essential: the 0.577 Ω armature would draw about 42 A at stall, while the RE 35 is rated for 3.8 A continuous. The flywheel must be balanced and guarded.
 - **Saturation and wind-up.** Large moves clip at 24 V, and the lag integrates during clipping. Anti-windup (freeze the lag state while clipped) or a rate-limited reference would keep the lead-lag inside the settling spec for large moves.
 - **Payload range.** The lead-lag stays stable at 2× the nominal link inertia, but with only 8 dB of gain margin, and is unstable at 4×. Heavier payloads need a lower Kc or a notch filter at the resonance.
@@ -268,8 +268,8 @@ The nonideal tests show the cost. The lead-lag needs anti-windup to stay inside 
 
 ## References
 
-1. EE 105 Feedback Control Systems lecture notes, Tufts University, Fall 2026 (modeling, state space, transfer functions, root locus, lead and lag design).
-2. N. S. Nise, *Control Systems Engineering*, 8th ed. Hoboken, NJ: Wiley, 2019 (lead and lag compensator design by root locus).
+1. B. Gaikwad, EE 105 Feedback Control Systems lecture slides, Tufts University, Fall 2026. Cited by lecture: L1 (systems, open- vs. closed-loop control, sensor and actuator dynamics), L2 (modeling with Newton's law, linear constant-coefficient ODEs, linearization, first-order time constant), L3 (transfer function and state space, state variables as energy-storing variables, G(s) = C(sI − A)⁻¹B), L4 (eigenvalues and poles; MATLAB example EE105L4.m).
+2. N. S. Nise, *Control Systems Engineering*, 8th ed. Hoboken, NJ: Wiley, 2019. Ch. 2 (DC motor and gear models), Ch. 4 (time response, %OS and settling time), Ch. 6 (Routh-Hurwitz), Ch. 7 (steady-state error), Ch. 8 (root locus), Ch. 9 (lead, lag and lead-lag design by root locus), Ch. 10 (Bode plots and margins), Ch. 13 (digital control).
 3. maxon, "RE 35 Ø35 mm, Graphite Brushes, 90 Watt," catalog page 161, maxon Product Range, Feb. 2025, https://www.maxongroup.com/medias/sys_master/root/9398013263902/Cataloge-Page-EN-161.pdf (copy in `datasheets/maxon-RE35-90W.pdf`; motor parameters).
 4. maxon, "Planetary Gearhead GP 42 C Ø42 mm, 3.0–15.0 Nm," catalog page 439, maxon Product Range, Feb. 2025, https://www.maxongroup.com/medias/sys_master/root/9406824972318/GP-42-C.pdf (copy in `datasheets/maxon-GP42C.pdf`; gear ratio and gearhead inertia).
 5. M. W. Spong, "Modeling and control of elastic joint robots," *ASME J. Dynamic Systems, Measurement, and Control*, vol. 109, no. 4, pp. 310–318, Dec. 1987, doi:10.1115/1.3143860 (flexible-joint model).
