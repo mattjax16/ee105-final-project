@@ -12,7 +12,7 @@ Robot arms are lighter and faster when their joints can flex, for example throug
 
 ## 3. 5th-order model
 
-We wrote Newton's second law for the motor and the link, and Kirchhoff's voltage law for the armature. The key detail is the gearbox: the spring torque is divided by the gear ratio on both sides. Getting that wrong was our biggest early bug. One state per energy-storage element gives a 5th-order state-space model with no artificial poles. We derived the transfer function symbolically and checked that the state-space model and the eigenvalues match it. The motor values come from the datasheet; the link values are estimates.
+We wrote Newton's second law for the motor and the link, and Kirchhoff's voltage law for the armature. The key detail is the gearbox: the spring torque is divided by the gear ratio on both sides. Getting that wrong was our biggest early bug. One state per energy-storage element gives a 5th-order state-space model with no artificial poles. We derived the transfer function symbolically and checked that the state-space model and the eigenvalues match it. The motor values are representative of a 40 watt, 24 volt geared motor, and the link values are estimates. A real maxon motor we compared against has a much faster motor pole, which would need a different design.
 
 ## 4. Open loop: an integrator and a resonance
 
