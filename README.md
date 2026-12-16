@@ -52,7 +52,7 @@ All analysis and simulation in **Python** with python-control (`control.matlab`,
 - `EE105 final report flexible-joint arm.md` / `.docx` — final technical report.
 - `figures/` — figures used in the report, exported from the notebook.
 - `EE105 presentation.pptx` — presentation slides (script in the speaker notes).
-- [Google Slides version](https://docs.google.com/presentation/d/1PHZGJSGIosWlBkQm11UnUk2iqy1_FUAF3wldnkY0-3Y/edit) — same deck converted for presenting and editing together.
+- [Google Slides version](https://docs.google.com/presentation/d/121hHdCsoxVHlf89Xy-M3iOJCoEQJb9QV5L-s-lYnNGc/edit) — same deck converted for presenting and editing together.
 - `EE105 presentation script.md` — speaker script for each slide.
 - `datasheets/` — maxon RE 35 motor ([catalog page](https://www.maxongroup.com/medias/sys_master/root/9398013263902/Cataloge-Page-EN-161.pdf)) and GP 42 C gearhead ([catalog page](https://www.maxongroup.com/medias/sys_master/root/9406824972318/GP-42-C.pdf)) datasheets, the source of the motor and gearhead parameters.
 - `EE105 Project Proposal.pdf` — approved project proposal.
