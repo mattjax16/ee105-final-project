@@ -53,7 +53,7 @@ All analysis and simulation in **Python** with python-control (`control.matlab`,
 - `figures/` — figures used in the report, exported from the notebook.
 - `EE105 presentation.pptx` — presentation slides (script in the speaker notes).
 - [Google Slides version](https://docs.google.com/presentation/d/1PHZGJSGIosWlBkQm11UnUk2iqy1_FUAF3wldnkY0-3Y/edit) — same deck converted for presenting and editing together.
-- `EE105 presentation script.md` — speaker script with who presents each slide.
+- `EE105 presentation script.md` — speaker script for each slide.
 - `EE105 Project Proposal.pdf` — approved project proposal.
 - `EE-105 Project Guidelines.pdf` — assignment requirements.
 
