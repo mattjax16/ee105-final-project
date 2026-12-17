@@ -1,6 +1,6 @@
 # EE 105 Final Presentation Script: Flexible-Joint Arm Position Control
 
-Slides: `EE105 presentation.pptx` (18 slides plus 2 backup slides for Q&A, about 13 minutes at a normal speaking pace). Both of us should be able to explain every slide for Q&A.
+Slides: `EE105 presentation.pptx` (20 slides; about 13 minutes for slides 1 to 18, plus about 5 minutes of Q&A).
 
 ## Who says what
 
@@ -11,7 +11,7 @@ We alternate every slide so neither of us talks for long.
 | Matt | 1, 3, 5, 7, 9, 11, 13, 15, 17 | about 910 | about 6.5 min |
 | Emilio | 2, 4, 6, 8, 10, 12, 14, 16, 18 | about 900 | about 6.4 min |
 
-Each section heading shows who speaks. In Q&A, Matt takes backup slide 19 (Routh) and Emilio takes backup slide 20 (lag sizing).
+Each section heading shows who speaks. In the Q&A we take turns asking and answering.
 
 ## 1. Title (MATT)
 
@@ -81,27 +81,52 @@ We recommend the lead-lag, because it is the only design that meets every spec. 
 
 This slide pulls together where each decision came from in the course. The model follows Lectures 2 to 4: one state per energy store, and the poles are the eigenvalues of A. The flywheel comes from the first-order time constant in Lecture 2. Routh-Hurwitz from Lectures 18 and 19 gave the stable gain range. The target poles use the settling-time and overshoot relations from Lectures 8 and 23, and both the P gain and the lead pole come from the angle and magnitude conditions in Lectures 16 and 23. The lag sizing and corner placement follow Lecture 25, the windup fix is from Lecture 21, an analog version would use the op-amp networks from Lecture 26, and state feedback from Lectures 11 to 14 is the natural next step.
 
-## 18. Conclusions and questions (EMILIO)
+## 18. Conclusions (EMILIO)
 
-To sum up: cancelling the motor pole with the lead zero took the settling time from 0.33 to 0.23 seconds, the lag tripled Kv and made the arm five times stiffer under load, and the joint resonance limits every output-feedback design. State feedback using the motor encoder would be the natural next step. Thank you, we're happy to take questions.
+To sum up: cancelling the motor pole with the lead zero took the settling time from 0.33 to 0.23 seconds, the lag tripled Kv and made the arm five times stiffer under load, and the joint resonance limits every output-feedback design. State feedback using the motor encoder would be the natural next step. Before we wrap up, we'll go through the questions we expect someone to ask.
 
-## Backup slides (Q&A only)
+## Q&A on camera (we ask each other)
 
-### 19. Routh array for P control (MATT)
+Since this is a recorded video, we ask each other the likely questions. The asker reads the question and the other person answers. Slides 19 and 20 are shown during questions 4 and 5.
 
-Backup for questions. This is the first column of the Routh array for the proportional loop. Every entry is positive for K between 0 and 4,012. At K equals 4,012 the s-to-the-first row is zero, and the auxiliary polynomial from the s-squared row gives the oscillation frequency, 270 radians per second, which matches the phase crossover on the Bode plot.
+**1. Emilio asks:** Why is the plant 5th order?
 
-### 20. Steady-state error and lag sizing (EMILIO)
+**Matt answers:** One state for each place energy is stored: the motor inertia gives the motor angle and speed, the link inertia gives the link angle and speed, and the armature inductance gives the current. That's the rule from Lecture 3, that the state variables are the energy-storing variables, so there are no artificial poles.
 
-Backup for questions. The plant is type 1, so the step error is zero and the ramp error is 1 over Kv. Kv is the limit of s times C times G, which is C of 0 times 0.375. P gives 13.1 and the lead gives 20.8, so we need the lag to multiply the DC gain by at least 2.4, and we pick 3. For the corners, Lecture 25's trade-off applies: the farther below crossover the lag sits, the less phase it costs, but the slower its tail. At one hundredth of crossover it costs under half a degree.
+**2. Matt asks:** Where do the parameters come from, and why the flywheel?
 
-## Likely questions
+**Emilio answers:** The motor and gearhead values come from the maxon RE 35 and GP 42 C datasheets, which are in our repo. The link values are estimates. On its own, the motor pole sits at about minus 165, which limits the P gain to about 56 because of the resonance. A 60 by 5 millimeter steel flywheel, about 111 grams, moves that pole to minus 25. That's the first-order time constant from Lecture 2: the time constant is about J times R over Kt times Ke, so more inertia gives a slower pole.
 
-- **Why is the plant 5th order?** One state per energy-storage element: motor inertia (angle and speed), link inertia (angle and speed), and the armature inductance (current). Lecture 3's rule: state variables are the energy-storing variables.
-- **Why cancel the motor pole with the lead zero?** It is the pole that pins the P locus near −12.6. The method is Lecture 23's: pick desired poles from the settling-time and overshoot regions, then use the angle and magnitude conditions. Cancelling it lets the lead pole set the dominant poles at −20 ± j21.
-- **Why tighten the specs from the proposal?** The proposal's 1 s settling time was tentative; with the final parameters P already settles in 0.33 s, so it would not test the compensators.
-- **Why not damp the resonance?** Its 388 rad/s is far above our crossover. Damping it needs a notch filter, more physical joint damping, or state feedback.
-- **Why does the lead-lag wind up?** The lag integrates the error while the voltage is clipped at 24 V. Anti-windup or a rate-limited reference fixes it. This is the windup from Lectures 19 and 21; clamping the lag state is their anti-windup fix.
-- **Where do the parameters come from, and why the flywheel?** The motor and gearhead values come from the maxon RE 35 (24 V) and GP 42 C 91:1 datasheets in the repo; the link values are estimates. The bare motor's pole is at about −165 rad/s, close to the 388 rad/s resonance, which limits P gain to about 56. A 60 mm by 5 mm steel flywheel on the motor shaft (about 111 g) moves that pole to −25 rad/s, so the resonance stays well separated. It is the first-order time constant idea from Lecture 2: the motor's mechanical time constant is about Jm·Ra/(Kt·Ke), so more inertia means a slower pole (Nise Ch. 2).
-- **How did you verify the model?** The state-space transfer function matches the symbolic result, the eigenvalues match the poles, and the Bode gain margin matches the Routh limit. Lectures 3 and 4: G(s) = C(sI − A)⁻¹B, and eig(A) gives the poles because both come from det(sI − A) = 0.
-- **What tools did you use?** Python with python-control, SymPy for the symbolic transfer function, and `solve_ivp` for the saturation test.
+**3. Emilio asks:** How did you check the model?
+
+**Matt answers:** Three ways. The state-space transfer function matches the symbolic one, the eigenvalues of A match the poles of G, and the gain margin from the Bode plot matches the Routh limit. Lectures 3 and 4 explain why: G equals C times the inverse of sI minus A times B, and both the poles and the eigenvalues come from the determinant of sI minus A.
+
+**4. Matt asks:** How do you know P control goes unstable at K equals 4,012? *(show slide 19)*
+
+**Emilio answers:** This is the first column of the Routh array for the proportional loop. Every entry is positive for K between 0 and 4,012. At 4,012 the s-to-the-first row goes to zero, and the auxiliary polynomial from the s-squared row gives an oscillation at 270 radians per second. That matches the phase crossover on the Bode plot.
+
+**5. Emilio asks:** How did you size the lag? *(show slide 20)*
+
+**Matt answers:** The plant is type 1, so the step error is zero and the ramp error is 1 over Kv. Kv is C of 0 times 0.375. P gives 13.1 and the lead gives 20.8, so the lag has to multiply the DC gain by at least 2.4, and we picked 3. For the corners we used the trade-off from Lecture 25: the farther below crossover the lag sits, the less phase it costs, but the slower its tail. At one hundredth of crossover it costs under half a degree.
+
+**6. Matt asks:** Why cancel the motor pole with the lead zero?
+
+**Emilio answers:** Because that pole is what holds the P locus near minus 12.6. Following Lecture 23, we picked target poles from the settling-time and overshoot specs and used the angle and magnitude conditions. Cancelling the motor pole lets the lead pole put the dominant poles at minus 20 plus or minus j 21.
+
+**7. Emilio asks:** Why did you tighten the specs from the proposal?
+
+**Matt answers:** The proposal's 1 second settling time was a placeholder. With the final model, P control already settles in 0.33 seconds, so that spec wouldn't have tested the compensators at all.
+
+**8. Matt asks:** Why not damp the resonance?
+
+**Emilio answers:** It's at 388 radians per second, far above our crossover at about 19. Damping it would take a notch filter, more physical damping in the joint, or state feedback.
+
+**9. Emilio asks:** Why does the lead-lag wind up?
+
+**Matt answers:** While the voltage is clipped at 24 volts, the lag keeps integrating the error. That's the windup from Lectures 19 and 21. Clamping the lag state, or rate-limiting the reference, fixes it.
+
+**10. Matt asks:** What tools did you use?
+
+**Emilio answers:** Python with python-control, which uses the same commands as the MATLAB examples from class, SymPy for the symbolic transfer function, and solve_ivp for the saturation test.
+
+**Matt:** That's our project. Thanks for watching.
